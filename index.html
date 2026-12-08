@@ -24,17 +24,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a1a2a;touch-action:n
   <p>Maxi berührt einen leuchtenden Stoßzahn – und bekommt die Kräfte der alten Walrosse. Ein Schatten macht die Tiere der Insel verrückt. Lerne 4 Kräfte und 3 Formen, erkunde Hafen, Eiswald und Glutberg und besiege 4 Bosse in 8 Kapiteln.</p>
   <div class="row"><button id="play">▶ SPIELEN</button><button id="reset" class="alt" style="display:none">🗑️ Neu anfangen</button></div>
   <small id="saveInfo"></small>
-  <small>Maxi D Studio · Speicherstand nur in diesem Browser · Einzelspieler</small>
+  <small>Maxi D Studio · 👥 Online mit Freunden oder allen spielen (im Spiel links) · Speicherstand in diesem Browser</small>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="js/mx.js?v=1"></script>
+<script src="js/net.js?v=1"></script>
+<script src="advent-core.js?v=20261202p"></script>
+<script src="js/advent.js?v=1"></script>
 <script src="js/story.js?v=1"></script>
 <script src="js/world.js?v=1"></script>
 <script>
 MX.init({ sky: '#8ec8f0', fog: '#a8d4f0', fogNear: 70, fogFar: 300, hemi: 0.75, sun: 0.95 });
 KW.build();
 </script>
-<script src="js/game.js?v=2"></script>
+<script src="js/game.js?v=3"></script>
 <script>
 (function () {
   const S = KG.S, has = S.playT > 0; const ch = KD.CHAPTERS[S.ch];

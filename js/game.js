@@ -3,7 +3,7 @@
 (function () {
   const K = window.KD, W = window.KW, P = MX.P, T = THREE;
   const KEY = 'walrosskraefte-v1';
-  const DEF = { ch: 0, st: 0, prog: 0, lvl: 1, xp: 0, powers: [], forms: ['normal'], form: 'normal', pos: null, crystals: [], kills: 0, done: false, playT: 0, vol: 1 };
+  const DEF = { ch: 0, st: 0, prog: 0, lvl: 1, xp: 0, powers: [], forms: ['normal'], form: 'normal', pos: null, crystals: [], kills: 0, done: false, playT: 0, vol: 1, skin: 'std', skins: [] };
   const S = MX.load(KEY, DEF);
   const G = (window.KG = { S, state: 'menu', foes: [], boss: null, dlg: null, cds: {}, hp: 100, en: 100, inv: 0, deadT: 0 });
   const save = () => { S.pos = { x: P.x, z: P.z }; MX.save(KEY, S); }; G.save = save;
@@ -13,10 +13,11 @@
 
   // ---------- Maxi ----------
   let hero = null; const cape = [];
-  function buildHero() { hero = MX.human({ skin: '#f0c8a0', top: '#2a5ab0', legs: '#1a2a4a', hair: '#4a2a14' }); MX.scene.add(hero.root);
+  const BASE = { skin: '#f0c8a0', top: '#2a5ab0', legs: '#1a2a4a', hair: '#4a2a14' }; const look = () => (window.MXA ? MXA.look(BASE, S.skin) : BASE);
+  function buildHero() { if (hero) MX.scene.remove(hero.root); cape.length = 0; hero = MX.human(look()); MX.scene.add(hero.root);
     const cp = MX.mesh('box', '#7a5a4a', 0, 1.2, -0.25, 0.7, 1.1, 0.06, hero.body); cape.push(cp); for (const s of [-1, 1]) MX.mesh('cone', '#fffbea', s * 0.09, 1.72, 0.23, 0.035, 0.18, 0.035, hero.body).rotation.x = Math.PI;
     const l = MX.label('Maxi', '#9ad8ff', 0.8); l.position.y = 2.7; hero.root.add(l); applyForm(); }
-  function applyForm() { const f = F(); hero.root.scale.setScalar(f.size); hero.P.torso.material = MX.mat(f.tint || '#2a5ab0'); P.r = 0.45 * f.size; P.hgt = 2 * f.size; MX.cam.dist = Math.max(MX.cam.dist, 8 * f.size); }
+  function applyForm() { const f = F(); hero.root.scale.setScalar(f.size); hero.P.torso.material = MX.mat(f.tint || look().top); P.r = 0.45 * f.size; P.hgt = 2 * f.size; MX.cam.dist = Math.max(MX.cam.dist, 8 * f.size); }
 
   // ---------- HUD / Knöpfe ----------
   const hud = MX.ui('kHud', 'left:10px;top:8px;width:min(260px,44vw);font:700 14px system-ui,Arial;pointer-events:none');
@@ -29,7 +30,7 @@
   function syncBtns() { for (const id of Object.keys(K.POWERS)) PB[id].style.display = S.powers.includes(id) ? '' : 'none'; PB.form.style.display = S.forms.length > 1 ? '' : 'none'; }
   const bar = (v, max, c) => '<div class="mxBar" style="margin:2px 0 5px"><i style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + c + '"></i></div>';
   function drawHud() {
-    let h = 'Lv ' + S.lvl + ' · ' + F().n + bar(S.xp, needXp(), '#ffd84a') + '❤ ' + Math.ceil(G.hp) + '/' + maxHp() + bar(G.hp, maxHp(), '#ff5a5a') + '⚡ Energie' + bar(G.en, 100, '#40c8ff');
+    let h = 'Lv ' + S.lvl + ' · ' + F().n + bar(S.xp, needXp(), '#ffd84a') + '❤ ' + Math.ceil(G.hp) + '/' + maxHp() + bar(G.hp, maxHp(), '#ff5a5a') + '⚡ Energie' + bar(G.en, 100, '#40c8ff') + (window.MXNet && MXNet.near ? '<span style="color:#5aff8a">👥 Team-Bonus: +25 % XP</span>' : '');
     const pw = S.powers.map((id) => { const cd = G.cds[id] || 0; return '<span style="opacity:' + (cd > 0 ? 0.45 : 1) + '">' + K.POWERS[id].n.split(' ')[0] + (MX.isTouch ? '' : ' ' + K.POWERS[id].key) + (cd > 0 ? ' ' + cd.toFixed(0) : '') + '</span>'; }).join(' · ');
     hud.innerHTML = h + (pw ? '<div>' + pw + '</div>' : '') + (G.inv > 0 ? '<div>🛡️ Schild ' + G.inv.toFixed(1) + 's</div>' : '');
     const c = K.CHAPTERS[S.ch], s = step();
@@ -67,7 +68,7 @@
     if (f.dead) return; dmg = Math.round(dmg); f.hp -= dmg; MX.float('-' + dmg, f.x, f.y + 2.5 * (f.s || 1), f.z, freeze ? '#9ad8ff' : '#ffd84a'); if (freeze) f.frozen = Math.max(f.frozen || 0, freeze);
     if (kb) { const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || 1; f.kx = dx / d * kb; f.kz = dz / d * kb; }
     if (f.hp <= 0) { f.dead = true; f.deadT = 0.6; MX.burst(f.x, f.y + 1, f.z, f.boss ? '#ffd84a' : '#ff8a5a', f.boss ? 50 : 14); if (f.boss) bossDown(f); else { gainXp(K.ENEMIES[f.kind].xp); onKill(f.kind); } } }
-  function gainXp(n) { S.xp += n; while (S.xp >= needXp()) { S.xp -= needXp(); S.lvl++; G.hp = maxHp(); MX.banner('⬆️ LEVEL ' + S.lvl, '+25 Leben · +5 Schaden', 2200); MX.sfx.up(); } }
+  function gainXp(n) { n = Math.round(n * (window.MXNet ? MXNet.bonus() : 1)); S.xp += n; while (S.xp >= needXp()) { S.xp -= needXp(); S.lvl++; G.hp = maxHp(); MX.banner('⬆️ LEVEL ' + S.lvl, '+25 Leben · +5 Schaden', 2200); MX.sfx.up(); } }
   const inFront = (f, range, cosMin) => { const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz); if (d > range + (f.s || 1) * 0.8) return false; if (d < 1) return true; const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); return (dx * fx + dz * fz) / d > cosMin; };
   const all = () => (G.boss ? [...G.foes, G.boss] : G.foes);
   G.punch = () => { if (G.state !== 'play' || MX.uiOpen) return; if (G.dlg) { nextDlg(); return; } if (G.atkT > 0) return; G.atkT = 0.32; hero.punch = 0.25; MX.beep(220, 0.06, 'square', 0.04, 140);
@@ -115,11 +116,11 @@
   // ---------- Start / Schleife ----------
   MX.onAction = () => G.punch();
   G.start = () => { document.getElementById('menu').style.display = 'none'; G.state = 'play'; MX.vol = S.vol; MX.audio(); buildHero();
-    const p = S.pos || { x: -80, z: 116 }; P.x = p.x; P.z = p.z; P.y = W.ground(p.x, p.z) + 1; MX.cam.yaw = Math.PI * 0.75; G.hp = maxHp(); syncBtns();
+    const p = S.pos || { x: -80, z: 116 }; P.x = p.x; P.z = p.z; P.y = W.ground(p.x, p.z) + 1; MX.cam.yaw = Math.PI * 0.75; G.hp = maxHp(); syncBtns(); if (window.MXNet) MXNet.show(true);
     if (!S.playT) say(['Ein Sturm zieht über die Walross-Insel. Am Strand findest du einen leuchtenden Stoßzahn…', 'Als du ihn berührst, schießt blaues Licht durch deine Arme. Irgendetwas hat sich verändert.', 'Ziel: Sprich mit Nina am Hafen (folge dem gelben Lichtstrahl). ' + (MX.isTouch ? 'Links ziehen = laufen, rechts ziehen = Kamera, 👊 = angreifen/reden.' : 'WASD = laufen, Maus ziehen = Kamera, Klick/E = angreifen/reden.')]);
     else MX.banner(K.CHAPTERS[S.ch] ? K.CHAPTERS[S.ch].n.toUpperCase() : 'FREIES SPIEL', step() ? step().txt : '', 3000); };
   G.update = (dt) => {
-    W.sea.position.y = -0.6 + Math.sin(performance.now() / 1200) * 0.08; if (W.tusk) W.tusk.rotation.y += dt;
+    W.sea.position.y = -0.6 + Math.sin(performance.now() / 1200) * 0.08; if (W.tusk) W.tusk.rotation.y += dt; if (window.MXNet) MXNet.update(dt, G.state !== 'menu');
     if (G.state === 'menu') { MX.cam.yaw += dt * 0.05; MX.updateCam({ x: 0, y: 4, z: 0 }, dt); return; }
     if (G.state === 'dead') { G.deadT -= dt; if (G.deadT <= 0) { G.state = 'play'; G.hp = maxHp(); P.x = 0; P.z = 22; P.y = W.ground(0, 22) + 1; } MX.updateCam(P, dt); return; }
     S.playT += dt; G.atkT = (G.atkT || 0) - dt; G.inv = Math.max(0, G.inv - dt); G.en = Math.min(100, G.en + dt * 9); for (const k in G.cds) G.cds[k] = Math.max(0, G.cds[k] - dt);
@@ -131,6 +132,12 @@
     hero.body.children.forEach(() => {}); if (G.inv > 0) hero.root.visible = Math.floor(performance.now() / 80) % 2 === 0; else hero.root.visible = true;
     updFoes(dt); updBoss(dt); questTick(); drawHud(); MX.updateCam({ x: P.x, y: P.y + (F().size - 1) * 1.5, z: P.z }, dt);
     G.saveT = (G.saveT || 0) + dt; if (G.saveT > 10) { G.saveT = 0; save(); } };
+  // ---------- Online + Adventskalender ----------
+  if (window.MXNet) MXNet.setup({ game: 'wkraft', bonusText: 'wer zusammen kämpft, bekommt +25 % XP',
+    self: () => (G.state !== 'menu' && hero ? { x: P.x, y: P.y, z: P.z, yaw: P.yaw, sp: P.sp, air: !P.ground, pv: hero.punch, scale: F().size } : null),
+    look, zone: () => 'insel', info: () => 'Lv ' + S.lvl + (S.done ? ' 🏆' : ' · Kap. ' + Math.min(8, S.ch + 1)) });
+  if (window.MXA) { const A = MXA.setup({ key: 'walrosskraefte', title: 'WALROSS-ADVENT', S, save: () => MX.save(KEY, S), coinName: 'XP', coinIcon: '⭐', coins: (d) => 40 + d * 15 + (d === 6 ? 200 : d === 20 ? 400 : 0), getCoins: () => Math.floor(S.xp), addCoins: (n) => { S.xp += n; while (S.xp >= needXp()) { S.xp -= needXp(); S.lvl++; G.hp = maxHp(); } }, onSkin: () => { if (hero) { buildHero(); } }, col: ['#0a2a40', '#9ad8ff', '#ff6a3a'], deco: ['🎄', '🦭', '❄️'] });
+    if (A) { const b = A.button('🎄 Adventskalender'); b.style.cssText = 'background:linear-gradient(135deg,#1a8a4a,#d8202a);color:#fff;position:relative'; const row = document.querySelector('#menu .row'); if (row) row.appendChild(b); if (window.MXNet) MXNet.addEl(A.button('🎄')); } }
   addEventListener('beforeunload', () => { if (G.state !== 'menu') save(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.state !== 'menu') save(); });
   G.reset = () => { localStorage.removeItem(KEY); location.reload(); };
 })();

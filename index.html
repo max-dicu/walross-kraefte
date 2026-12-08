@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Die Kräfte des Walrosses</title>
+<meta name="description" content="Superkräfte-Open-World-RPG von Maxi D Studio: Maxi, 4 Kräfte, 3 Formen, 4 Bosse, 8 Kapitel.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1a2a;touch-action:none;-webkit-user-select:none;user-select:none;font-family:'Baloo 2',system-ui,Arial,sans-serif}
+#menu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 35%,rgba(20,80,140,.45),rgba(4,10,20,.88));color:#fff;text-align:center;padding:16px}
+#menu h1{margin:0;font-family:Bangers,Impact,sans-serif;font-size:clamp(40px,8vw,96px);letter-spacing:3px;color:#9ad8ff;text-shadow:0 6px 0 #04121e,0 0 40px rgba(80,180,255,.5);line-height:.95}
+#menu p{max-width:620px;margin:0;color:#d0e4ff;font-size:16px}
+#menu .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#menu button{font:800 20px system-ui,Arial;padding:13px 30px;border-radius:16px;border:0;cursor:pointer;background:linear-gradient(#9ad8ff,#3a8ad0);color:#04121e;box-shadow:0 5px 0 #1a4a7a}
+#menu button.alt{background:linear-gradient(#5a6a8a,#3a4a6a);color:#fff;box-shadow:0 5px 0 #1a2a4a;font-size:16px}
+#menu small{color:#8aa0c0}
+</style>
+</head>
+<body>
+<div id="menu">
+  <h1>DIE KRÄFTE<br>DES WALROSSES</h1>
+  <p>Maxi berührt einen leuchtenden Stoßzahn – und bekommt die Kräfte der alten Walrosse. Ein Schatten macht die Tiere der Insel verrückt. Lerne 4 Kräfte und 3 Formen, erkunde Hafen, Eiswald und Glutberg und besiege 4 Bosse in 8 Kapiteln.</p>
+  <div class="row"><button id="play">▶ SPIELEN</button><button id="reset" class="alt" style="display:none">🗑️ Neu anfangen</button></div>
+  <small id="saveInfo"></small>
+  <small>Maxi D Studio · Speicherstand nur in diesem Browser · Einzelspieler</small>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/mx.js?v=1"></script>
+<script src="js/story.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script>
+MX.init({ sky: '#8ec8f0', fog: '#a8d4f0', fogNear: 70, fogFar: 300, hemi: 0.75, sun: 0.95 });
+KW.build();
+</script>
+<script src="js/game.js?v=2"></script>
+<script>
+(function () {
+  const S = KG.S, has = S.playT > 0; const ch = KD.CHAPTERS[S.ch];
+  document.getElementById('saveInfo').textContent = has ? '💾 ' + (ch ? ch.n : 'Geschichte geschafft') + ' · Level ' + S.lvl : '';
+  if (has) { document.getElementById('play').textContent = '▶ WEITERSPIELEN'; document.getElementById('reset').style.display = ''; }
+  document.getElementById('play').onclick = () => KG.start();
+  const r = document.getElementById('reset'); r.onclick = () => { if (r.dataset.s) KG.reset(); else { r.dataset.s = 1; r.textContent = '⚠️ Sicher? Nochmal tippen'; } };
+  MX.start((dt) => KG.update(dt));
+})();
+</script>
+<script src="feste.js"></script><script>try{FESTE.start({menu:'#menu'})}catch(e){}</script>
+</body>
+</html>
